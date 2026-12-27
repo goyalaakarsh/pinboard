@@ -4,11 +4,14 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum WidgetKind {
-    Clock,
-    SysMon,
-    Network,
+    AnalogClock,
+    WorldClock,
+    Calendar,
+    CpuGauge,
+    RamGauge,
+    TelemetryChart,
+    PomodoroRing,
     Notes,
-    Pomodoro,
     Checklist,
     Launcher,
     SysInfo,
@@ -16,11 +19,14 @@ pub enum WidgetKind {
 
 impl WidgetKind {
     pub const ALL: &'static [WidgetKind] = &[
-        WidgetKind::Clock,
-        WidgetKind::SysMon,
-        WidgetKind::Network,
+        WidgetKind::AnalogClock,
+        WidgetKind::WorldClock,
+        WidgetKind::Calendar,
+        WidgetKind::CpuGauge,
+        WidgetKind::RamGauge,
+        WidgetKind::TelemetryChart,
+        WidgetKind::PomodoroRing,
         WidgetKind::Notes,
-        WidgetKind::Pomodoro,
         WidgetKind::Checklist,
         WidgetKind::Launcher,
         WidgetKind::SysInfo,
@@ -28,27 +34,33 @@ impl WidgetKind {
 
     pub fn label(&self) -> &'static str {
         match self {
-            WidgetKind::Clock => "Clock & Day Progress",
-            WidgetKind::SysMon => "System Monitor",
-            WidgetKind::Network => "Network Speed",
-            WidgetKind::Notes => "Quick Notes",
-            WidgetKind::Pomodoro => "Focus Timer",
-            WidgetKind::Checklist => "Daily Checklist",
+            WidgetKind::AnalogClock => "Analog Clock",
+            WidgetKind::WorldClock => "World Clock (4 Cities)",
+            WidgetKind::Calendar => "Calendar Month",
+            WidgetKind::CpuGauge => "CPU Radial Gauge",
+            WidgetKind::RamGauge => "RAM Radial Gauge",
+            WidgetKind::TelemetryChart => "Live CPU & Net Graph",
+            WidgetKind::PomodoroRing => "Focus Timer Ring",
+            WidgetKind::Notes => "Sticky Notes",
+            WidgetKind::Checklist => "Reminders / Tasks",
             WidgetKind::Launcher => "Quick Launch Dock",
-            WidgetKind::SysInfo => "System & Drives",
+            WidgetKind::SysInfo => "Drives & Uptime",
         }
     }
 
     pub fn default_size(&self) -> (f32, f32) {
         match self {
-            WidgetKind::Clock => (280.0, 152.0),
-            WidgetKind::SysMon => (320.0, 200.0),
-            WidgetKind::Network => (300.0, 168.0),
-            WidgetKind::Notes => (310.0, 220.0),
-            WidgetKind::Pomodoro => (260.0, 176.0),
-            WidgetKind::Checklist => (300.0, 220.0),
-            WidgetKind::Launcher => (300.0, 156.0),
-            WidgetKind::SysInfo => (300.0, 190.0),
+            WidgetKind::AnalogClock => (176.0, 176.0),
+            WidgetKind::WorldClock => (376.0, 162.0),
+            WidgetKind::Calendar => (232.0, 224.0),
+            WidgetKind::CpuGauge => (168.0, 168.0),
+            WidgetKind::RamGauge => (168.0, 168.0),
+            WidgetKind::TelemetryChart => (336.0, 196.0),
+            WidgetKind::PomodoroRing => (192.0, 212.0),
+            WidgetKind::Notes => (272.0, 212.0),
+            WidgetKind::Checklist => (272.0, 224.0),
+            WidgetKind::Launcher => (304.0, 132.0),
+            WidgetKind::SysInfo => (256.0, 190.0),
         }
     }
 }
@@ -63,8 +75,6 @@ pub struct WidgetInstance {
     pub h: f32,
     #[serde(default = "default_true")]
     pub visible: bool,
-    #[serde(default)]
-    pub pinned: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -84,6 +94,7 @@ pub enum AccentTheme {
     Emerald,
     Teal,
     Sky,
+    Violet,
     Amber,
     Rose,
 }
@@ -93,6 +104,7 @@ impl AccentTheme {
         AccentTheme::Emerald,
         AccentTheme::Teal,
         AccentTheme::Sky,
+        AccentTheme::Violet,
         AccentTheme::Amber,
         AccentTheme::Rose,
     ];
@@ -102,6 +114,7 @@ impl AccentTheme {
             AccentTheme::Emerald => "Emerald",
             AccentTheme::Teal => "Teal",
             AccentTheme::Sky => "Sky",
+            AccentTheme::Violet => "Violet",
             AccentTheme::Amber => "Amber",
             AccentTheme::Rose => "Rose",
         }
@@ -109,34 +122,21 @@ impl AccentTheme {
 
     pub fn rgb(&self) -> (u8, u8, u8) {
         match self {
-            AccentTheme::Emerald => (15, 191, 117),
-            AccentTheme::Teal => (20, 184, 166),
+            AccentTheme::Emerald => (16, 212, 130),
+            AccentTheme::Teal => (45, 212, 191),
             AccentTheme::Sky => (56, 189, 248),
-            AccentTheme::Amber => (245, 158, 11),
-            AccentTheme::Rose => (244, 63, 94),
+            AccentTheme::Violet => (167, 139, 250),
+            AccentTheme::Amber => (251, 191, 36),
+            AccentTheme::Rose => (251, 113, 133),
         }
     }
 }
 
-fn default_true() -> bool {
-    true
-}
-
-fn default_zoom() -> f32 {
-    1.0
-}
-
-fn default_opacity() -> f32 {
-    0.96
-}
-
-fn default_accent() -> AccentTheme {
-    AccentTheme::Teal
-}
-
-fn default_tz_offset() -> i32 {
-    330 // IST (+05:30) default local hint; user can change in Clock widget
-}
+fn default_true() -> bool { true }
+fn default_zoom() -> f32 { 1.0 }
+fn default_opacity() -> f32 { 0.84 }
+fn default_accent() -> AccentTheme { AccentTheme::Sky }
+fn default_tz_offset() -> i32 { 330 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
@@ -147,11 +147,7 @@ pub struct AppConfig {
     #[serde(default = "default_true")]
     pub snap_to_grid: bool,
     #[serde(default)]
-    pub pin_to_bottom: bool,
-    #[serde(default)]
     pub always_on_top: bool,
-    #[serde(default)]
-    pub compact_toolbar: bool,
     #[serde(default = "default_true")]
     pub close_to_tray: bool,
     #[serde(default)]
@@ -164,8 +160,6 @@ pub struct AppConfig {
     pub zoom: f32,
     #[serde(default = "default_tz_offset")]
     pub tz_offset_minutes: i32,
-    #[serde(default)]
-    pub use_24h: bool,
     #[serde(default)]
     pub notes_text: String,
     #[serde(default)]
@@ -188,58 +182,47 @@ impl Default for AppConfig {
     fn default() -> Self {
         let mk = |id: u32, kind: WidgetKind, x: f32, y: f32| {
             let (w, h) = kind.default_size();
-            WidgetInstance {
-                id,
-                kind,
-                x,
-                y,
-                w,
-                h,
-                visible: true,
-                pinned: false,
-            }
+            WidgetInstance { id, kind, x, y, w, h, visible: true }
         };
 
         Self {
-            next_id: 9,
+            next_id: 10,
             widgets: vec![
-                mk(1, WidgetKind::Clock, 24.0, 20.0),
-                mk(2, WidgetKind::SysMon, 320.0, 20.0),
-                mk(3, WidgetKind::Network, 656.0, 20.0),
-                mk(4, WidgetKind::Pomodoro, 24.0, 188.0),
-                mk(5, WidgetKind::Notes, 300.0, 236.0),
-                mk(6, WidgetKind::Checklist, 626.0, 204.0),
-                mk(7, WidgetKind::Launcher, 24.0, 380.0),
-                mk(8, WidgetKind::SysInfo, 626.0, 440.0),
+                mk(1, WidgetKind::Calendar, 32.0, 32.0),
+                mk(2, WidgetKind::WorldClock, 280.0, 32.0),
+                mk(3, WidgetKind::AnalogClock, 672.0, 32.0),
+                mk(4, WidgetKind::CpuGauge, 864.0, 32.0),
+                mk(5, WidgetKind::RamGauge, 1048.0, 32.0),
+                mk(6, WidgetKind::TelemetryChart, 32.0, 272.0),
+                mk(7, WidgetKind::PomodoroRing, 384.0, 212.0),
+                mk(8, WidgetKind::Notes, 592.0, 224.0),
+                mk(9, WidgetKind::Checklist, 880.0, 224.0),
             ],
             locked: false,
             snap_to_grid: true,
-            pin_to_bottom: false,
             always_on_top: false,
-            compact_toolbar: false,
             close_to_tray: true,
             start_with_windows: false,
-            card_opacity: 0.96,
-            accent: AccentTheme::Teal,
+            card_opacity: 0.84,
+            accent: AccentTheme::Sky,
             zoom: 1.0,
             tz_offset_minutes: 330,
-            use_24h: true,
-            notes_text: "- Ship Pinboard v1.0\n- Review open PRs in PushPull\n- Keep desktop clean & fast".into(),
+            notes_text: "Design ideas\n- Ship Pinboard v2.0 glass cards\n- Review open PRs in PushPull\n- Keep desktop calm & minimal".into(),
             checklist: vec![
                 ChecklistItem { text: "Check PushPull repos & PRs".into(), done: false },
-                ChecklistItem { text: "Review today's top priority".into(), done: false },
-                ChecklistItem { text: "Run focused 25m Pomodoro block".into(), done: false },
+                ChecklistItem { text: "Plan top 2 tasks for today".into(), done: true },
+                ChecklistItem { text: "Deep focus 25m block".into(), done: false },
             ],
             launch_items: vec![
                 LaunchItem { label: "PushPull".into(), target: "E:\\Projects\\built-apps\\PushPull.exe".into() },
                 LaunchItem { label: "Quickey".into(), target: "E:\\Projects\\built-apps\\Quickey.exe".into() },
                 LaunchItem { label: "Terminal".into(), target: "wt.exe".into() },
                 LaunchItem { label: "VS Code".into(), target: "code.exe".into() },
-                LaunchItem { label: "Projects".into(), target: "E:\\Projects".into() },
+                LaunchItem { label: "Explorer".into(), target: "E:\\Projects".into() },
                 LaunchItem { label: "GitHub".into(), target: "https://github.com".into() },
             ],
-            window_width: Some(1020.0),
-            window_height: Some(710.0),
+            window_width: Some(1240.0),
+            window_height: Some(520.0),
             window_x: None,
             window_y: None,
             window_maximized: false,
@@ -248,7 +231,7 @@ impl Default for AppConfig {
 }
 
 pub fn config_path() -> Option<PathBuf> {
-    dirs::config_dir().map(|d| d.join("pinboard").join("config.json"))
+    dirs::config_dir().map(|d| d.join("pinboard").join("config_v2.json"))
 }
 
 impl AppConfig {
