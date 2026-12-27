@@ -708,6 +708,20 @@ export default function App() {
                 />
               </label>
             </div>
+
+            <div className="border-t border-zinc-800 pt-4 text-right text-[11px] text-zinc-500">
+              Pinboard v3.0.0 · Built by{" "}
+              <a
+                href="https://aakarshgoyal.in"
+                onClick={(e) => {
+                  e.preventDefault();
+                  invoke("open_target", { target: "https://aakarshgoyal.in" }).catch(() => {});
+                }}
+                className="cursor-pointer text-zinc-300 underline decoration-zinc-600 underline-offset-2 hover:text-white"
+              >
+                Aakarsh Goyal
+              </a>
+            </div>
           </div>
         </main>
       )}
