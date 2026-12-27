@@ -9,6 +9,8 @@ fn main() {
         }
         res.set("ProductName", "Pinboard");
         res.set("FileDescription", "Pinboard Desktop Widgets Studio");
+        res.set("CompanyName", "Aakarsh Goyal");
+        res.set("LegalCopyright", "© 2026 Aakarsh Goyal");
         let _ = res.compile();
     }
 }

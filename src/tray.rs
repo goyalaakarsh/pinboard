@@ -2,71 +2,85 @@ use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuIt
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 pub enum TrayAction {
-    Show,
+    OpenStudio,
+    ToggleEdit,
     ToggleLock,
-    ResetLayout,
+    ToggleHidden,
     Quit,
 }
 
 pub struct AppTray {
     _tray: TrayIcon,
+    edit_item: CheckMenuItem,
     lock_item: CheckMenuItem,
-    id_show: tray_icon::menu::MenuId,
+    hidden_item: CheckMenuItem,
+    id_studio: tray_icon::menu::MenuId,
+    id_edit: tray_icon::menu::MenuId,
     id_lock: tray_icon::menu::MenuId,
-    id_reset: tray_icon::menu::MenuId,
+    id_hidden: tray_icon::menu::MenuId,
     id_quit: tray_icon::menu::MenuId,
 }
 
 impl AppTray {
-    pub fn new(initial_locked: bool) -> Option<Self> {
+    pub fn new(initial_edit: bool, initial_locked: bool, initial_hidden: bool) -> Option<Self> {
         let menu = Menu::new();
-        let show = MenuItem::new("Open Pinboard", true, None);
-        let lock_item = CheckMenuItem::new("Lock Widget Layout", true, initial_locked, None);
-        let reset = MenuItem::new("Reset Default Layout", true, None);
+        let studio = MenuItem::new("Open Pinboard Studio", true, None);
+        let edit_item = CheckMenuItem::new("Edit Layout (Move / Resize)", true, initial_edit, None);
+        let lock_item = CheckMenuItem::new("Lock Widgets", true, initial_locked, None);
+        let hidden_item = CheckMenuItem::new("Hide All Widgets", true, initial_hidden, None);
         let quit = MenuItem::new("Quit Pinboard", true, None);
 
-        let id_show = show.id().clone();
+        let id_studio = studio.id().clone();
+        let id_edit = edit_item.id().clone();
         let id_lock = lock_item.id().clone();
-        let id_reset = reset.id().clone();
+        let id_hidden = hidden_item.id().clone();
         let id_quit = quit.id().clone();
 
-        let _ = menu.append(&show);
+        let _ = menu.append(&studio);
         let _ = menu.append(&PredefinedMenuItem::separator());
+        let _ = menu.append(&edit_item);
         let _ = menu.append(&lock_item);
-        let _ = menu.append(&reset);
+        let _ = menu.append(&hidden_item);
         let _ = menu.append(&PredefinedMenuItem::separator());
         let _ = menu.append(&quit);
 
         let icon = load_icon().ok()?;
         let tray = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
-            .with_tooltip("Pinboard Desktop Widgets")
+            .with_tooltip("Pinboard — Desktop Widgets Studio")
             .with_icon(icon)
             .build()
             .ok()?;
 
         Some(Self {
             _tray: tray,
+            edit_item,
             lock_item,
-            id_show,
+            hidden_item,
+            id_studio,
+            id_edit,
             id_lock,
-            id_reset,
+            id_hidden,
             id_quit,
         })
     }
 
-    pub fn set_locked(&self, locked: bool) {
+    pub fn sync_state(&self, edit: bool, locked: bool, hidden: bool) {
+        self.edit_item.set_checked(edit);
         self.lock_item.set_checked(locked);
+        self.hidden_item.set_checked(hidden);
     }
 
     pub fn poll(&self) -> Option<TrayAction> {
         if let Ok(event) = MenuEvent::receiver().try_recv() {
-            if event.id == self.id_show {
-                return Some(TrayAction::Show);
+            if event.id == self.id_studio {
+                return Some(TrayAction::OpenStudio);
+            } else if event.id == self.id_edit {
+                return Some(TrayAction::ToggleEdit);
             } else if event.id == self.id_lock {
                 return Some(TrayAction::ToggleLock);
-            } else if event.id == self.id_reset {
-                return Some(TrayAction::ResetLayout);
+            } else if event.id == self.id_hidden {
+                return Some(TrayAction::ToggleHidden);
             } else if event.id == self.id_quit {
                 return Some(TrayAction::Quit);
             }
@@ -79,7 +93,7 @@ impl AppTray {
                     ..
                 } | TrayIconEvent::DoubleClick { .. }
             ) {
-                return Some(TrayAction::Show);
+                return Some(TrayAction::OpenStudio);
             }
         }
         None
